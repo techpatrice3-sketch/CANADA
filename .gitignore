@@ -16,3 +16,7 @@ Thumbs.db
 *.ntvs*
 *.njsproj
 *.log
+
+# Ignore nested git backup metadata
+front/.git_nested_backup/
+
