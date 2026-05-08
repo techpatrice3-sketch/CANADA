@@ -1,0 +1,126 @@
+<div class="finance-page">
+  <div class="page-header">
+    <div class="title-section">
+      <h1>Gestion de Caisse</h1>
+      <p class="text-muted">Suivi des revenus, dépenses et flux financiers</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline">📥 Exporter</button>
+      <button class="btn btn-primary" (click)="openAddModal()">➕ Nouvelle Opération</button>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="stats-grid mt-4">
+    <div class="stat-card income">
+      <div class="stat-icon">📈</div>
+      <div class="stat-info">
+        <span class="label">Total Revenus</span>
+        <h2 class="value">{{ totalIncome | number }} FCFA</h2>
+      </div>
+    </div>
+    <div class="stat-card expense">
+      <div class="stat-icon">📉</div>
+      <div class="stat-info">
+        <span class="label">Total Dépenses</span>
+        <h2 class="value">{{ totalExpense | number }} FCFA</h2>
+      </div>
+    </div>
+    <div class="stat-card balance" [class.negative]="netBalance < 0">
+      <div class="stat-icon">💰</div>
+      <div class="stat-info">
+        <span class="label">Solde Net</span>
+        <h2 class="value">{{ netBalance | number }} FCFA</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transactions Table -->
+  <div class="card mt-4">
+    <div class="card-header">
+      <h2>Journal des Transactions</h2>
+      <div class="filters">
+        <select class="filter-select">
+          <option>Tous les types</option>
+          <option>Revenus</option>
+          <option>Dépenses</option>
+        </select>
+      </div>
+    </div>
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Catégorie</th>
+          <th>Type</th>
+          <th>Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of transactions">
+          <td>{{ t.date | date:'short' }}</td>
+          <td>{{ t.description }}</td>
+          <td><span class="category-tag">{{ t.category }}</span></td>
+          <td>
+            <span class="type-badge" [class.income]="t.type === 'income'" [class.expense]="t.type === 'expense'">
+              {{ t.type === 'income' ? 'Revenu' : 'Dépense' }}
+            </span>
+          </td>
+          <td class="font-bold" [class.text-success]="t.type === 'income'" [class.text-danger]="t.type === 'expense'">
+            {{ t.type === 'income' ? '+' : '-' }} {{ t.amount | number }} FCFA
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="loading-state" *ngIf="loading">Chargement des transactions...</div>
+  </div>
+
+  <!-- Modal for New Transaction -->
+  <div class="modal-overlay" *ngIf="showModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Nouvelle Opération</h2>
+        <button class="close-btn" (click)="showModal = false">×</button>
+      </div>
+      <form (submit)="saveTransaction()" class="modal-form">
+        <div class="form-group">
+          <label>Type d'opération</label>
+          <div class="type-selector">
+            <button type="button" class="type-btn income" [class.active]="currentTransaction.type === 'income'" (click)="currentTransaction.type = 'income'">📈 Revenu</button>
+            <button type="button" class="type-btn expense" [class.active]="currentTransaction.type === 'expense'" (click)="currentTransaction.type = 'expense'">📉 Dépense</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Montant (FCFA)</label>
+            <input type="number" [(ngModel)]="currentTransaction.amount" name="amount" required>
+          </div>
+          <div class="form-group">
+            <label>Catégorie</label>
+            <select [(ngModel)]="currentTransaction.category" name="category" required>
+              <option value="Vente">Vente</option>
+              <option value="Achat">Achat</option>
+              <option value="Salaire">Salaire</option>
+              <option value="Loyer">Loyer</option>
+              <option value="Services">Services</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" [(ngModel)]="currentTransaction.description" name="description" required placeholder="Ex: Vente kit solaire Mme Yao">
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" [(ngModel)]="currentTransaction.date" name="date" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="showModal = false">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

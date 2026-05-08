@@ -1,0 +1,89 @@
+<div class="customers-page">
+  <div class="page-header">
+    <div class="title-section">
+      <h1>Annuaire Clients</h1>
+      <p class="text-muted">Gérez vos relations clients et l'historique des contacts</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <span>➕</span> Nouveau Client
+    </button>
+  </div>
+
+  <div class="table-actions card mt-4">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Rechercher par nom ou téléphone...">
+    </div>
+    <div class="filter-group">
+      <button class="btn-filter active">Tous</button>
+      <button class="btn-filter">Particuliers</button>
+      <button class="btn-filter">Entreprises</button>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>Nom Complet</th>
+          <th>Téléphone</th>
+          <th>Email</th>
+          <th>Adresse</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of filteredCustomers">
+          <td class="font-bold">{{ customer.fullName }}</td>
+          <td>{{ customer.phone || 'N/A' }}</td>
+          <td>{{ customer.email || 'N/A' }}</td>
+          <td class="text-muted">{{ customer.address || 'N/A' }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon" title="Modifier" (click)="openEditModal(customer)">✏️</button>
+              <button class="btn-icon danger" title="Supprimer" (click)="deleteCustomer(customer.id!)">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="loading-state" *ngIf="loading">Chargement des clients...</div>
+    <div class="empty-state" *ngIf="!loading && filteredCustomers.length === 0">
+      {{ searchQuery ? 'Aucun client ne correspond à votre recherche.' : 'Aucun client enregistré.' }}
+    </div>
+  </div>
+
+  <!-- Modal for Add/Edit Customer -->
+  <div class="modal-overlay" *ngIf="showModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>{{ isEditing ? 'Modifier le Client' : 'Nouveau Client' }}</h2>
+        <button class="close-btn" (click)="showModal = false">×</button>
+      </div>
+      <form (submit)="saveCustomer()" class="modal-form">
+        <div class="form-group">
+          <label>Nom Complet</label>
+          <input type="text" [(ngModel)]="currentCustomer.fullName" name="fullName" required placeholder="Ex: Jean Dupont">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="text" [(ngModel)]="currentCustomer.phone" name="phone" placeholder="+228 90 00 00 00">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" [(ngModel)]="currentCustomer.email" name="email" placeholder="client@example.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Adresse</label>
+          <textarea [(ngModel)]="currentCustomer.address" name="address" rows="2" placeholder="Lomé, Togo"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="showModal = false">Annuler</button>
+          <button type="submit" class="btn btn-primary">{{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

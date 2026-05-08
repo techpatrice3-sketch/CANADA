@@ -1,0 +1,176 @@
+<div class="checkout-page">
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">← Retour</button>
+    <h1>💳 Finaliser la Commande</h1>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <span class="alert-icon">⚠️</span>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <span>{{ successMessage }}</span>
+  </div>
+
+  <div class="checkout-container">
+    <!-- Checkout Form -->
+    <div class="checkout-form">
+      <form (ngSubmit)="processCheckout()">
+        <!-- Customer Info -->
+        <div class="form-section">
+          <h2>📋 Informations Personnelles</h2>
+          <div class="form-group">
+            <label>Nom Complet</label>
+            <input type="text" [(ngModel)]="customerName" name="name" placeholder="Votre nom complet" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" [(ngModel)]="customerEmail" name="email" placeholder="email@exemple.com" required />
+            </div>
+            <div class="form-group">
+              <label>Téléphone</label>
+              <input type="tel" [(ngModel)]="customerPhone" name="phone" placeholder="+212 6XX XXX XXX" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="form-section">
+          <h2>📍 Adresse de Livraison</h2>
+          <div class="form-group">
+            <label>Adresse</label>
+            <input type="text" [(ngModel)]="shippingAddress" name="address" placeholder="123 Rue de la Paix" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ville</label>
+              <input type="text" [(ngModel)]="city" name="city" placeholder="Casablanca" required />
+            </div>
+            <div class="form-group">
+              <label>Code Postal</label>
+              <input type="text" [(ngModel)]="zipCode" name="zip" placeholder="20000" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="form-section">
+          <h2>💰 Méthode de Paiement</h2>
+          
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" [(ngModel)]="paymentMethod" value="mobile_money" name="payment" />
+              <span class="option-label">
+                <span class="option-icon">📱</span>
+                <span>
+                  <span class="option-name">Mobile Money</span>
+                  <span class="option-desc">Paiement par téléphone (Orange Money, Maroc Telecom)</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" [(ngModel)]="paymentMethod" value="card" name="payment" />
+              <span class="option-label">
+                <span class="option-icon">💳</span>
+                <span>
+                  <span class="option-name">Carte Bancaire</span>
+                  <span class="option-desc">Visa, Mastercard, AmEx</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" [(ngModel)]="paymentMethod" value="bank_transfer" name="payment" />
+              <span class="option-label">
+                <span class="option-icon">🏦</span>
+                <span>
+                  <span class="option-name">Virement Bancaire</span>
+                  <span class="option-desc">Virement direct depuis votre banque</span>
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Mobile Money Phone -->
+          <div *ngIf="paymentMethod === 'mobile_money'" class="form-group">
+            <label>Numéro Mobile Money</label>
+            <input type="tel" [(ngModel)]="mobileMoneyPhone" name="mmPhone" placeholder="06XX XXX XXX" required />
+          </div>
+
+          <div *ngIf="paymentMethod === 'card'" class="form-group">
+            <label>Paiement par carte</label>
+            <p>Vous serez redirigé vers Flutterwave pour finaliser votre paiement sécurisé.</p>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary btn-submit" [disabled]="processing">
+          {{ processing ? 'Traitement en cours...' : 'Confirmer la Commande' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary">
+      <h2>📦 Résumé de la Commande</h2>
+
+      <div class="items-list">
+        <div class="item" *ngFor="let item of cartItems">
+          <span class="item-name">{{ item.product.name }}</span>
+          <span class="item-qty">x{{ item.quantity }}</span>
+          <span class="item-price">{{ (item.product.price * item.quantity) | number }} FCFA</span>
+        </div>
+      </div>
+
+      <div class="pricing-section">
+        <div class="pricing-row">
+          <span>Sous-total:</span>
+          <span>{{ subtotal | number }} FCFA</span>
+        </div>
+
+        <div class="pricing-row">
+          <span>TVA (18%):</span>
+          <span>{{ tax | number }} FCFA</span>
+        </div>
+
+        <div class="pricing-row">
+          <span>Livraison:</span>
+          <span>{{ shipping | number }} FCFA</span>
+        </div>
+
+        <div class="pricing-row total">
+          <span>Total à Payer:</span>
+          <span>{{ total | number }} FCFA</span>
+        </div>
+      </div>
+
+      <div class="security-info">
+        <span class="security-icon">🔒</span>
+        <p>Votre paiement est 100% sécurisé avec chiffrement SSL</p>
+      </div>
+
+      <div class="info-cards">
+        <div class="info-card">
+          <span class="icon">🚚</span>
+          <p><strong>Livraison Rapide</strong></p>
+          <small>2-3 jours ouvrables</small>
+        </div>
+        <div class="info-card">
+          <span class="icon">🔄</span>
+          <p><strong>Retour Gratuit</strong></p>
+          <small>Sous 30 jours</small>
+        </div>
+        <div class="info-card">
+          <span class="icon">💬</span>
+          <p><strong>Support Client</strong></p>
+          <small>Chat 24/7</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

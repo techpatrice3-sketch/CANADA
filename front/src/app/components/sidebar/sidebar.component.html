@@ -1,0 +1,67 @@
+<aside class="sidebar">
+  <div class="logo">
+    <img src="/logo_electro_canadien.ico" class="logo-img" alt="Logo">
+    <span class="logo-text">Electro Canadien</span>
+  </div>
+
+  <nav class="nav-menu">
+    <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+      <span class="icon">📊</span>
+      <span class="label">Tableau de bord</span>
+    </a>
+    <a routerLink="/inventory" routerLinkActive="active" class="nav-item">
+      <span class="icon">📦</span>
+      <span class="label">Catalogue & Stock</span>
+    </a>
+    <a routerLink="/categories" routerLinkActive="active" class="nav-item">
+      <span class="icon">🏷️</span>
+      <span class="label">Catégories</span>
+    </a>
+    <a routerLink="/sales" routerLinkActive="active" class="nav-item">
+      <span class="icon">🛒</span>
+      <span class="label">Ventes (POS)</span>
+    </a>
+
+    <a routerLink="/repairs" routerLinkActive="active" class="nav-item">
+      <span class="icon">🔧</span>
+      <span class="label">Réparations</span>
+    </a>
+    <a routerLink="/installations" routerLinkActive="active" class="nav-item">
+      <span class="icon">🏗️</span>
+      <span class="label">Installations</span>
+    </a>
+    <a routerLink="/customers" routerLinkActive="active" class="nav-item">
+      <span class="icon">👥</span>
+      <span class="label">Clients</span>
+    </a>
+    <a routerLink="/technicians" routerLinkActive="active" class="nav-item">
+      <span class="icon">🛠️</span>
+      <span class="label">Techniciens</span>
+    </a>
+    <a *ngIf="user?.role === 'admin' || user?.role === 'support'" routerLink="/messages" routerLinkActive="active" class="nav-item">
+      <span class="icon">💬</span>
+      <span class="label">Messagerie</span>
+    </a>
+    <a routerLink="/finance" routerLinkActive="active" class="nav-item">
+      <span class="icon">💰</span>
+      <span class="label">Caisse & Finance</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a routerLink="/settings" routerLinkActive="active" class="nav-item">
+      <span class="icon">⚙️</span>
+      <span class="label">Paramètres</span>
+    </a>
+    <div class="user-info">
+      <div class="avatar">{{ user?.fullName?.substring(0, 2).toUpperCase() || 'US' }}</div>
+      <div class="details">
+        <span class="name">{{ user?.fullName || 'Utilisateur' }}</span>
+        <span class="role">{{ user?.role || 'Membre' }}</span>
+      </div>
+      <button class="btn-logout" (click)="logout()" title="Déconnexion">
+        <span class="icon">🚪</span>
+      </button>
+    </div>
+  </div>
+</aside>

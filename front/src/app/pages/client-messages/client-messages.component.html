@@ -1,0 +1,123 @@
+<div class="messages-page client">
+  <div class="page-header">
+    <h1>💬 Messagerie</h1>
+    <p class="subtitle">Contactez notre équipe support, nous répondons rapidement.</p>
+
+    <div class="skill-tag">SKILL: messagerie client</div>
+  </div>
+
+
+  <div class="messages-container">
+    <!-- Conversations List -->
+    <div class="conversations-sidebar">
+      <div class="sidebar-header">
+        <h2>Canaux</h2>
+        <button class="btn-new" (click)="showNewConversationForm = !showNewConversationForm">➕ Nouveau</button>
+      </div>
+
+<div class="channels">
+        <div class="channel active">🟠 Canaux: Support</div>
+        <div class="channel">📦 Commandes</div>
+        <div class="channel">🔧 Réparations</div>
+      </div>
+
+      <div *ngIf="showNewConversationForm" class="new-conversation-form">
+        <input
+          type="text"
+          [(ngModel)]="conversationSubject"
+          placeholder="Sujet de la conversation..."
+          class="form-input"
+        />
+        <div class="form-actions">
+          <button class="btn btn-small btn-primary" (click)="createNewConversation()">Créer</button>
+          <button class="btn btn-small btn-secondary" (click)="showNewConversationForm = false">Annuler</button>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="conversations-loading">
+        <span>Chargement...</span>
+      </div>
+
+      <div *ngIf="!loading && conversations.length === 0" class="conversations-empty">
+        <span>📭 Aucune conversation</span>
+      </div>
+
+      <div *ngIf="!loading && conversations.length > 0" class="conversations-list">
+        <div
+          class="conversation-item"
+          *ngFor="let conv of conversations"
+          [class.active]="selectedConversation?.id === conv.id"
+          (click)="selectConversation(conv)"
+        >
+          <div class="conversation-info">
+            <h3>{{ conv.subject }}</h3>
+            <p>{{ conv.lastMessage | slice:0:50 }}{{ (conv.lastMessage?.length || 0) > 50 ? '...' : '' }}</p>
+          </div>
+          <div class="conversation-meta">
+            <span class="status-badge" [ngClass]="conv.status">{{ conv.status }}</span>
+            <span *ngIf="conv.unreadCount > 0" class="unread-badge">{{ conv.unreadCount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages Panel -->
+    <div class="messages-panel">
+      <div *ngIf="!selectedConversation" class="empty-messages">
+        <div class="empty-icon">💬</div>
+        <h2>Sélectionnez une conversation</h2>
+        <p>Ou créez une nouvelle conversation pour contacter le support</p>
+      </div>
+
+      <div *ngIf="selectedConversation" class="messages-chat">
+        <div class="chat-header">
+          <div class="chat-info">
+            <h2>{{ selectedConversation.subject }}</h2>
+            <p class="status" [ngClass]="selectedConversation.status">
+              {{ selectedConversation.status === 'open' ? '🟢 Ouvert' : '🔴 Fermé' }}
+            </p>
+          </div>
+          <button
+            class="btn-close"
+            *ngIf="selectedConversation.status === 'open'"
+            (click)="closeConversation()"
+          >
+            🔒 Fermer
+          </button>
+        </div>
+
+        <div class="messages-list" #messagesContainer>
+          <div class="message" *ngFor="let msg of messages" [class.customer]="msg.senderRole === 'customer'" [class.admin]="msg.senderRole !== 'customer'">
+            <div class="message-avatar">
+              {{ msg.senderRole === 'customer' ? '👤' : '👨‍💼' }}
+            </div>
+            <div class="message-content">
+              <div class="message-header">
+                <span class="sender-name">{{ msg.senderName }}</span>
+                <span class="message-time">{{ msg.createdAt | date:'short' }}</span>
+              </div>
+              <p class="message-text">{{ msg.content }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="selectedConversation.status === 'open'" class="message-input-area">
+          <textarea
+            [(ngModel)]="newMessage"
+            (keydown)="onKeyDown($event)"
+            placeholder="Tapez votre message... (Shift+Entrée pour nouvelle ligne)"
+            class="message-input"
+          ></textarea>
+          <button class="btn btn-send" (click)="sendMessage()" [disabled]="!newMessage.trim() || sendingMessage">
+            {{ sendingMessage ? '⏳ Envoi...' : '📤 Envoyer' }}
+          </button>
+        </div>
+
+        <div *ngIf="selectedConversation.status === 'closed'" class="closed-notice">
+          Cette conversation est fermée. Créez une nouvelle conversation pour continuer.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,99 @@
+<div class="repairs-page">
+  <div class="page-header">
+    <div class="title-section">
+      <h1>Service Après-Vente (SAV)</h1>
+      <p class="text-muted">Suivi technique et réparations électroniques</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddModal()">➕ Nouveau Dépôt</button>
+  </div>
+
+  <div class="repairs-grid mt-4">
+    <div class="repair-card card" *ngFor="let repair of repairs" [class.urgent]="repair.priority === 'urgent'">
+      <div class="card-badge" [class]="repair.status">{{ getStatusLabel(repair.status) }}</div>
+      
+      <div class="device-info">
+        <h3>{{ repair.brand }} {{ repair.deviceType }}</h3>
+        <span class="serial">S/N: {{ repair.serialNumber || 'N/A' }}</span>
+      </div>
+
+      <div class="issue-details">
+        <p><strong>Problème:</strong> {{ repair.reportedIssue }}</p>
+        <p class="diagnosis" *ngIf="repair.diagnosis"><strong>Diagnostic:</strong> {{ repair.diagnosis }}</p>
+      </div>
+
+      <div class="customer-info" *ngIf="repair.Customer">
+        <span>👤 {{ repair.Customer.fullName }}</span>
+        <span>📞 {{ repair.Customer.phone }}</span>
+      </div>
+
+      <div class="repair-footer">
+        <div class="cost">
+          <span class="label">Estimation</span>
+          <span class="price">{{ repair.estimatedCost | number }} FCFA</span>
+        </div>
+        <div class="actions">
+          <button class="btn-icon" (click)="openEditModal(repair)">✏️</button>
+          <button class="btn-icon danger" (click)="deleteRepair(repair.id!)">🗑️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">Chargement des dossiers techniques...</div>
+
+  <!-- Modal for Add/Edit Repair -->
+  <div class="modal-overlay" *ngIf="showModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>{{ isEditing ? 'Modifier le Dossier' : 'Nouveau Dépôt SAV' }}</h2>
+        <button class="close-btn" (click)="showModal = false">×</button>
+      </div>
+      <form (submit)="saveRepair()" class="modal-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Marque</label>
+            <input type="text" [(ngModel)]="currentRepair.brand" name="brand" required placeholder="Ex: Samsung">
+          </div>
+          <div class="form-group">
+            <label>Modèle / Type</label>
+            <input type="text" [(ngModel)]="currentRepair.deviceType" name="deviceType" required placeholder="Ex: Galaxy S23">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Numéro de Série (S/N)</label>
+          <input type="text" [(ngModel)]="currentRepair.serialNumber" name="serialNumber">
+        </div>
+        <div class="form-group">
+          <label>Client</label>
+          <select [(ngModel)]="currentRepair.customerId" name="customerId" required>
+            <option value="">Sélectionner un client</option>
+            <option *ngFor="let client of customers" [value]="client.id">{{ client.fullName }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Problème Signalé</label>
+          <textarea [(ngModel)]="currentRepair.reportedIssue" name="reportedIssue" rows="3" required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Priorité</label>
+            <select [(ngModel)]="currentRepair.priority" name="priority">
+              <option value="low">Faible</option>
+              <option value="normal">Normale</option>
+              <option value="high">Haute</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Estimation Coût (FCFA)</label>
+            <input type="number" [(ngModel)]="currentRepair.estimatedCost" name="cost">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="showModal = false">Annuler</button>
+          <button type="submit" class="btn btn-primary">{{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,81 @@
+<div class="chat-admin-page">
+  <div class="admin-layout">
+    <div class="conversations-list">
+      <div class="list-header">
+        <h2>Conversations</h2>
+        <span class="unread-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </div>
+
+      <div class="conversations">
+        <div *ngFor="let conv of conversations; trackBy: trackByConversationId"
+             class="conversation-item"
+             [class.active]="selectedConversation?.id === conv.id"
+             (click)="selectConversation(conv.id)">
+          <h3>{{ conv.clientEmail }}</h3>
+          <p class="status">{{ conv.status }}</p>
+          <span class="date">{{ conv.updatedAt | date: 'short' }}</span>
+        </div>
+
+        <div *ngIf="conversations.length === 0" class="empty">
+          <p>No conversations</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-panel">
+      <div *ngIf="!selectedConversation" class="no-selection">
+        <p>Select a conversation to start</p>
+      </div>
+
+      <div *ngIf="selectedConversation" class="chat-container">
+        <div class="chat-header">
+          <div>
+            <h2>{{ selectedConversation.clientEmail }}</h2>
+            <span class="admin-status">
+              {{ selectedConversation.adminId ? 'Assigned' : 'Unassigned' }}
+            </span>
+          </div>
+          <button class="close-btn" (click)="closeConversation()" 
+                  *ngIf="selectedConversation.status === 'open'">
+            Close Chat
+          </button>
+        </div>
+
+        <div class="messages-area" #messagesContainer>
+          <div *ngIf="isLoading" class="loading">
+            <p>Loading messages...</p>
+          </div>
+
+          <div *ngIf="!isLoading && messages.length === 0" class="empty-state">
+            <p>No messages yet</p>
+          </div>
+
+          <div *ngFor="let msg of messages; trackBy: trackByMessageId"
+               class="message" [class.admin]="msg.senderRole === 'admin'">
+            <div class="message-bubble">
+              <p class="message-text">{{ msg.message }}</p>
+              <span class="message-time">{{ msg.createdAt | date: 'short' }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="isTyping" class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+
+        <div class="message-input-area">
+          <textarea [(ngModel)]="newMessage"
+                    (keyup)="onMessageInput()"
+                    (keyup.enter)="sendMessage()"
+                    placeholder="Type your response..."
+                    [disabled]="selectedConversation.status === 'closed'"></textarea>
+          <button (click)="sendMessage()" [disabled]="!newMessage.trim() || selectedConversation.status === 'closed'">
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

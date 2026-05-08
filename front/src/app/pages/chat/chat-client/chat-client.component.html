@@ -1,0 +1,42 @@
+<div class="chat-client-page">
+  <div class="chat-container">
+    <div class="chat-header">
+      <h2>Support Chat</h2>
+      <span class="status" [class.active]="wsService.connected">
+        {{ wsService.connected ? 'Connected' : 'Disconnected' }}
+      </span>
+    </div>
+
+    <div class="messages-area" #messagesContainer>
+      <div *ngIf="isLoading" class="loading">
+        <p>Loading messages...</p>
+      </div>
+
+      <div *ngIf="!isLoading && messages.length === 0" class="empty-state">
+        <p>No messages yet. Start the conversation!</p>
+      </div>
+
+      <div *ngFor="let msg of messages; trackBy: trackByMessageId" 
+           class="message" [class.client]="msg.senderRole === 'client'">
+        <div class="message-bubble">
+          <p class="message-text">{{ msg.message }}</p>
+          <span class="message-time">{{ msg.createdAt | date: 'short' }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="isTyping" class="typing-indicator">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <div class="message-input-area">
+      <textarea [(ngModel)]="newMessage" 
+                (keyup)="onMessageInput()"
+                (keyup.enter)="sendMessage()"
+                placeholder="Type your message..."></textarea>
+      <button (click)="sendMessage()" [disabled]="!newMessage.trim()">Send</button>
+    </div>
+  </div>
+</div>
